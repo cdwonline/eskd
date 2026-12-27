@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Справочник ЕСКД и очистка DXF под лазер (ГОСТ 2.301, 2.302, Р 2.104-2023)</title>
+  <meta name="description" content="Бесплатный онлайн-калькулятор форматов ГОСТ 2.301, масштабов ГОСТ 2.302, основных надписей ГОСТ Р 2.104-2023 и открытая Go-утилита очистки DXF в контур 1:1 для лазерной резки.">
+  <link rel="canonical" href="https://cdwonline.github.io/eskd/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Справочник ЕСКД и утилита eskd для очистки DXF">
+  <meta property="og:description" content="Калькулятор форматов ГОСТ 2.301, масштабов ГОСТ 2.302, размеров штампов ГОСТ Р 2.104-2023 и CLI на Go для подготовки DXF 1:1.">
+  <meta property="og:url" content="https://cdwonline.github.io/eskd/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "eskd",
+    "description": "Справочник форматов ГОСТ 2.301-68, масштабов ГОСТ 2.302-68, штампов ГОСТ Р 2.104-2023 и утилита очистки ASCII DXF в контур 1:1 для лазерной и ЧПУ-резки.",
+    "codeRepository": "https://github.com/cdwonline/eskd",
+    "programmingLanguage": "Go",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://cdwonline.github.io/eskd/",
+    "author": {
+      "@type": "Organization",
+      "name": "Чертёж.онлайн",
+      "url": "https://cdwonline.ru/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --paper: #ffffff;
+      --ink: #17202a;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --code-bg: #102a43;
+      --code-ink: #f0f4f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+    header {
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+      line-height: 1.3;
+    }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .lead { font-size: 18px; color: var(--ink); max-width: 720px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .grid .card { margin-bottom: 0; }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #bcccdc;
+      border-radius: 8px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .result strong { display: block; font-size: 17px; margin-bottom: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { font-weight: 600; color: var(--ink); background: #f8fafc; }
+    pre {
+      margin: 12px 0;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 10px;
+      overflow-x: auto;
+      font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .tools-list {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .tools-list li a {
+      display: block;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fafbfc;
+      color: var(--ink);
+      font-weight: 500;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .tools-list li a:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+    .tools-list li a span {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">Open Source · MIT · Go 1.22+</div>
+      <h1>Справочник ЕСКД и очистка DXF под лазер</h1>
+      <p class="lead">Быстрый инженерный расчёт форматов ГОСТ 2.301-68, масштабов ГОСТ 2.302-68, размеров штампов ГОСТ Р 2.104-2023 и открытая консольная утилита <code>eskd</code> для подготовки ASCII DXF к резке 1:1.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="fmt-title">
+        <h2 id="fmt-title">1. Формат листа ГОСТ 2.301-68</h2>
+        <p>Введите габариты листа в миллиметрах, чтобы определить стандартный формат и рабочее поле рамки (20, 5, 5, 5 мм).</p>
+        <div class="row">
+          <div class="field">
+            <label for="sheet-w">Ширина, мм</label>
+            <input id="sheet-w" type="number" value="297" min="1" step="0.1">
+          </div>
+          <div class="field">
+            <label for="sheet-h">Высота, мм</label>
+            <input id="sheet-h" type="number" value="210" min="1" step="0.1">
+          </div>
+        </div>
+        <div class="result" id="fmt-out"></div>
+      </section>
+
+      <section class="card" aria-labelledby="scale-title">
+        <h2 id="scale-title">2. Масштаб ГОСТ 2.302-68</h2>
+        <p>Подбор наибольшего стандартного масштаба под свободное поле над основной надписью Формы 1 (185×55 мм).</p>
+        <div class="row">
+          <div class="field">
+            <label for="part-w">Деталь, ширина мм</label>
+            <input id="part-w" type="number" value="160" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="part-h">Деталь, высота мм</label>
+            <input id="part-h" type="number" value="100" min="1" step="1">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="part-fmt">Формат листа</label>
+            <select id="part-fmt">
+              <option value="A4" selected>A4 (210×297)</option>
+              <option value="A3">A3 (420×297)</option>
+              <option value="A2">A2 (594×420)</option>
+              <option value="A1">A1 (841×594)</option>
+              <option value="A0">A0 (1189×841)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="part-pad">Отступ, мм</label>
+            <input id="part-pad" type="number" value="10" min="0" step="1">
+          </div>
+        </div>
+        <div class="result" id="scale-out"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="stamp-title">
+      <h2 id="stamp-title">3. Основные надписи ГОСТ Р 2.104-2023</h2>
+      <p>Штамп всегда располагается в правом нижнем углу внутри рамки (отступ 5 мм от нижнего и правого краёв листа).</p>
+      <div class="field" style="max-width: 320px;">
+        <label for="stamp-form">Форма основной надписи</label>
+        <select id="stamp-form">
+          <option value="1" selected>Форма 1 (185×55 мм, чертежи и схемы)</option>
+          <option value="2">Форма 2 (185×40 мм, первый лист спецификации)</option>
+          <option value="2a">Форма 2а (185×15 мм, последующие листы)</option>
+        </select>
+      </div>
+      <div id="stamp-out"></div>
+    </section>
+
+    <section class="card" aria-labelledby="cli-title">
+      <h2 id="cli-title">Консольная утилита и Go-пакет <code>github.com/cdwonline/eskd</code></h2>
+      <p>Команда <code>dxf-clean</code> убирает тексты, размеры, выноски, штриховки, осевые линии, рамку листа и штамп из текстового ASCII DXF, оставляя чистый контур в миллиметрах на слое <code>CUT</code> с расчётом длины реза и числа врезок.</p>
+      <pre>go install github.com/cdwonline/eskd/cmd/eskd@latest
+eskd dxf-clean testdata/flange_a4.dxf -o cut.dxf --json</pre>
+      <p>Документация пакета доступна на <a href="https://pkg.go.dev/github.com/cdwonline/eskd">pkg.go.dev</a>, исходный код опубликован в <a href="https://github.com/cdwonline/eskd">github.com/cdwonline/eskd</a>.</p>
+    </section>
+
+    <section class="card" aria-labelledby="tools-title">
+      <h2 id="tools-title">Онлайн-инструменты для чертежей КОМПАС-3D и AutoCAD</h2>
+      <p>Утилита <code>eskd</code> работает только с открытым текстовым DXF. Если вам прислали файл КОМПАС-3D (<code>.cdw</code>, <code>.frw</code>, <code>.spw</code>, <code>.m3d</code>) или нужно быстро перевести чертёж между форматами, воспользуйтесь сервисом <a href="https://cdwonline.ru/">Чертёж.онлайн</a> прямо в браузере на Windows, macOS, Linux и телефоне.</p>
+      <ul class="tools-list">
+        <li><a href="https://cdwonline.ru/">Открыть CDW, FRW, SPW и M3D онлайн<span>Бесплатный просмотр файлов версий v5–25 в браузере</span></a></li>
+        <li><a href="https://cdwonline.ru/cdw-v-pdf">Перевести CDW в векторный PDF 1:1<span>Точный масштаб под печать A4–A0 в копицентре</span></a></li>
+        <li><a href="https://cdwonline.ru/cdw-v-dwg">Конвертировать CDW и FRW в DWG и DXF<span>Слои, размеры и ГОСТ-оформление для AutoCAD и nanoCAD</span></a></li>
+        <li><a href="https://cdwonline.ru/dwg-v-cdw">Перевести AutoCAD DWG и DXF в CDW<span>Сбор чертежа под КОМПАС-3D без ручной перерисовки</span></a></li>
+        <li><a href="https://cdwonline.ru/pdf-v-cdw">Перевести векторный PDF в CDW<span>Геометрия и текст из PDF в рабочий чертёж КОМПАС</span></a></li>
+        <li><a href="https://cdwonline.ru/smenit-versiyu-kompas">Сменить версию файла КОМПАС v14–25<span>Пересохранить чертёж под более старую версию программы</span></a></li>
+        <li><a href="https://cdwonline.ru/pravka-cdw">Изменить штамп и текст в CDW онлайн<span>Быстрая правка основной надписи без установки САПР</span></a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Лицензия MIT · <a href="https://github.com/cdwonline/eskd">Исходный код на GitHub</a></span>
+      <span>Поддерживается сервисом <a href="https://cdwonline.ru/">Чертёж.онлайн</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const FORMATS = [
+      ["A0", 841, 1189, false], ["A1", 594, 841, false], ["A2", 420, 594, false],
+      ["A3", 297, 420, false], ["A4", 210, 297, false], ["A5", 148, 210, false],
+      ["A0x2", 1189, 1682, true], ["A0x3", 1189, 2523, true],
+      ["A1x3", 841, 1783, true], ["A1x4", 841, 2378, true],
+      ["A2x3", 594, 1261, true], ["A2x4", 594, 1682, true], ["A2x5", 594, 2102, true],
+      ["A3x3", 420, 891, true], ["A3x4", 420, 1189, true], ["A3x5", 420, 1486, true],
+      ["A3x6", 420, 1783, true], ["A3x7", 420, 2080, true],
+      ["A4x3", 297, 630, true], ["A4x4", 297, 841, true], ["A4x5", 297, 1051, true],
+      ["A4x6", 297, 1261, true], ["A4x7", 297, 1471, true], ["A4x8", 297, 1682, true],
+      ["A4x9", 297, 1892, true]
+    ];
+
+    const SCALES = [
+      ["1:1000", 1/1000], ["1:800", 1/800], ["1:500", 1/500], ["1:400", 1/400],
+      ["1:200", 1/200], ["1:100", 1/100], ["1:75", 1/75], ["1:50", 1/50],
+      ["1:40", 1/40], ["1:25", 1/25], ["1:20", 1/20], ["1:15", 1/15],
+      ["1:10", 1/10], ["1:5", 1/5], ["1:4", 1/4], ["1:2.5", 1/2.5], ["1:2", 1/2],
+      ["1:1", 1],
+      ["2:1", 2], ["2.5:1", 2.5], ["4:1", 4], ["5:1", 5],
+      ["10:1", 10], ["20:1", 20], ["40:1", 40], ["50:1", 50], ["100:1", 100]
+    ];
+
+    const STAMPS = {
+      "1": {
+        title: "Форма 1 (185×55 мм)",
+        cols: "7, 10, 23, 15, 10, 70, 15, 17, 18 мм",
+        rows: [
+          ["1", "Наименование изделия или документа", "70×40 мм"],
+          ["2", "Обозначение документа", "120×15 мм"],
+          ["3", "Обозначение материала детали", "70×15 мм"],
+          ["4", "Литера", "15×15 мм"],
+          ["5", "Масса изделия", "17×15 мм"],
+          ["6", "Масштаб", "18×15 мм"],
+          ["7", "Порядковый номер листа", "20×5 мм"],
+          ["8", "Общее количество листов", "30×5 мм"],
+          ["9", "Наименование организации", "50×15 мм"]
+        ]
+      },
+      "2": {
+        title: "Форма 2 (185×40 мм)",
+        cols: "7, 10, 23, 15, 10, 70, 15, 15, 20 мм",
+        rows: [
+          ["1", "Наименование документа", "70×25 мм"],
+          ["2", "Обозначение документа", "120×15 мм"],
+          ["4", "Литера", "15×10 мм"],
+          ["7", "Порядковый номер листа", "15×10 мм"],
+          ["8", "Общее количество листов", "20×10 мм"],
+          ["9", "Наименование организации", "50×15 мм"]
+        ]
+      },
+      "2a": {
+        title: "Форма 2а (185×15 мм)",
+        cols: "7, 10, 23, 15, 10, 110, 10 мм",
+        rows: [
+          ["2", "Обозначение документа", "110×15 мм"],
+          ["7", "Порядковый номер листа", "10×7 мм"]
+        ]
+      }
+    };
+
+    function updateFormat() {
+      const w = parseFloat(document.getElementById("sheet-w").value);
+      const h = parseFloat(document.getElementById("sheet-h").value);
+      const out = document.getElementById("fmt-out");
+      if (!(w > 0 && h > 0)) { out.textContent = "Введите положительные размеры в мм."; return; }
+      let best = null, bestDist = Infinity;
+      for (const [name, fw, fh, derived] of FORMATS) {
+        for (const land of [false, true]) {
+          const tw = land ? fh : fw;
+          const th = land ? fw : fh;
+          if (Math.abs(w - tw) <= 2.5 && Math.abs(h - th) <= 2.5) {
+            const d = Math.hypot(w - tw, h - th);
+            if (d < bestDist) { bestDist = d; best = { name, tw, th, land, derived }; }
+          }
+        }
+      }
+      if (!best) {
+        out.innerHTML = "<strong>Нестандартный лист</strong>Ближайший формат ГОСТ 2.301 с допуском 2.5 мм не найден.";
+        return;
+      }
+      const orient = best.land ? "альбомный" : "книжный";
+      const kind = best.derived ? "производный" : "основной";
+      out.innerHTML = "<strong>" + best.name + " (" + orient + ", " + kind + ")</strong>Рабочее поле рамки " + (best.tw - 25) + "×" + (best.th - 10) + " мм.";
+    }
+
+    function updateScale() {
+      const pw = parseFloat(document.getElementById("part-w").value);
+      const ph = parseFloat(document.getElementById("part-h").value);
+      const name = document.getElementById("part-fmt").value;
+      const pad = Math.max(0, parseFloat(document.getElementById("part-pad").value) || 0);
+      const out = document.getElementById("scale-out");
+      if (!(pw > 0 && ph > 0)) { out.textContent = "Введите габариты детали в мм."; return; }
+      const f = FORMATS.find(x => x[0] === name);
+      const land = name !== "A4";
+      const sw = land ? f[2] : f[1];
+      const sh = land ? f[1] : f[2];
+      const availW = (sw - 25) - 2 * pad;
+      const availH = (sh - 10 - 55) - 2 * pad;
+      const maxF = Math.min(availW / pw, availH / ph);
+      let best = null;
+      for (const [label, factor] of SCALES) {
+        if (factor <= maxF + 1e-9) best = { label, factor };
+      }
+      if (!best) {
+        out.innerHTML = "<strong>Не помещается</strong>Попробуйте лист большего формата.";
+        return;
+      }
+      out.innerHTML = "<strong>Рекомендуемый масштаб " + best.label + "</strong>Размер на бумаге " + (pw * best.factor).toFixed(1) + "×" + (ph * best.factor).toFixed(1) + " мм (поле " + availW + "×" + availH + " мм).";
+    }
+
+    function updateStamp() {
+      const form = document.getElementById("stamp-form").value;
+      const spec = STAMPS[form];
+      let html = "<p><strong>" + spec.title + "</strong>, ширины столбцов слева направо " + spec.cols + ".</p>";
+      html += "<table><thead><tr><th>Графа</th><th>Назначение</th><th>Размер</th></tr></thead><tbody>";
+      for (const [g, label, size] of spec.rows) {
+        html += "<tr><td>" + g + "</td><td>" + label + "</td><td>" + size + "</td></tr>";
+      }
+      html += "</tbody></table>";
+      document.getElementById("stamp-out").innerHTML = html;
+    }
+
+    ["sheet-w", "sheet-h"].forEach(id => document.getElementById(id).addEventListener("input", updateFormat));
+    ["part-w", "part-h", "part-fmt", "part-pad"].forEach(id => document.getElementById(id).addEventListener("input", updateScale));
+    document.getElementById("stamp-form").addEventListener("change", updateStamp);
+    updateFormat();
+    updateScale();
+    updateStamp();
+  </script>
+</body>
+</html>
