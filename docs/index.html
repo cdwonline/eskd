@@ -10,6 +10,8 @@
   <meta property="og:title" content="Справочник ЕСКД и утилита eskd для очистки DXF">
   <meta property="og:description" content="Калькулятор форматов ГОСТ 2.301, масштабов ГОСТ 2.302, размеров штампов ГОСТ Р 2.104-2023 и CLI на Go для подготовки DXF 1:1.">
   <meta property="og:url" content="https://cdwonline.github.io/eskd/">
+  <meta property="og:image" content="https://cdwonline.github.io/eskd/logo.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -54,6 +56,22 @@
     header {
       margin-bottom: 28px;
     }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .brand:hover { text-decoration: none; color: var(--accent); }
     .badge {
       display: inline-block;
       padding: 4px 10px;
@@ -63,7 +81,6 @@
       background: var(--accent-soft);
       border: 1px solid #bfdbfe;
       border-radius: 999px;
-      margin-bottom: 12px;
     }
     h1 {
       margin: 0 0 10px;
@@ -194,7 +211,13 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="badge">Open Source · MIT · Go 1.22+</div>
+      <div class="brand-row">
+        <a class="brand" href="https://cdwonline.ru/">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E3A68"/><path d="M16.61 24.5V19.09Q15.92 19.19 15.36 19.23Q14.79 19.28 14.29 19.3Q13.78 19.32 13.23 19.32Q11.25 19.32 9.88 18.72Q8.51 18.11 7.81 16.81Q7.11 15.51 7.11 13.44V8.22H10.84V13.16Q10.84 14.22 11.18 14.81Q11.53 15.39 12.25 15.61Q12.98 15.83 14.1 15.83Q14.66 15.83 15.3 15.78Q15.94 15.74 16.61 15.62V8.22H20.36V24.5Z" fill="#FFFFFF"/><rect x="22.0" y="19.5" width="5.0" height="5.0" rx="1.0" fill="#FFC53D"/></svg>
+          <span>чертёж.онлайн</span>
+        </a>
+        <div class="badge">Open Source · MIT · Go 1.22+</div>
+      </div>
       <h1>Справочник ЕСКД и очистка DXF под лазер</h1>
       <p class="lead">Быстрый инженерный расчёт форматов ГОСТ 2.301-68, масштабов ГОСТ 2.302-68, размеров штампов ГОСТ Р 2.104-2023 и открытая консольная утилита <code>eskd</code> для подготовки ASCII DXF к резке 1:1.</p>
     </header>
